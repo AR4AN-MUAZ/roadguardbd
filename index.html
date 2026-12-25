@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d1d"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ROADGUARD BD">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<title>ROADGUARD BD</title>
+<link rel="preconnect" href="https://unpkg.com"><link rel="preconnect" href="https://tile.openstreetmap.org">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{color-scheme:dark;--bg:#090d1d;--panel:#121a31;--line:#263354;--muted:#aab6d2;--cyan:#50d9ff;--purple:#9c83ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#25205b 0,#090d1d 42%);color:#f4f6ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 14px calc(22px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 2px 14px}.brand{font-weight:900;letter-spacing:1px;font-size:19px}.brand span{color:var(--cyan)}.sub{color:var(--muted);font-size:11px;margin-top:4px}.pill{border:1px solid #3c4770;border-radius:20px;padding:7px 10px;color:#c9d5f4;font-size:11px}
+h2{font-size:16px;margin:18px 2px 10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.card{background:linear-gradient(145deg,rgba(27,39,70,.96),rgba(14,20,39,.98));border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:0 10px 28px #0005}.speed{grid-column:span 2;text-align:center;padding:20px}.speednum{font-size:58px;font-weight:800;letter-spacing:-3px}.unit{font-size:13px;color:var(--muted)}.small{font-size:12px;color:var(--muted)}.metric{font-size:21px;font-weight:750;margin-top:8px}.btn{border:0;border-radius:13px;padding:12px 14px;background:linear-gradient(100deg,#4a9dff,#8b70ff);color:white;font-weight:750;font-size:13px;width:100%;margin-top:10px}.btn.secondary{background:#202d4c;border:1px solid #3b4b73}.btn.warn{background:linear-gradient(100deg,#d28a35,#c95a68)}#map{height:250px;border-radius:16px;border:1px solid var(--line);overflow:hidden}.field{width:100%;padding:12px;border-radius:12px;background:#0b1328;color:white;border:1px solid #354263;margin-top:8px;font:inherit}.report{border-bottom:1px solid #283552;padding:10px 0}.report:last-child{border:0}.tag{font-size:10px;border-radius:12px;padding:4px 7px;background:#28385c;color:#c6d6ff}.notice{font-size:11px;color:#b9c6e2;line-height:1.6;background:#101a31;border:1px solid #2c3b5f;padding:12px;border-radius:14px;margin-top:12px}.footer{text-align:center;color:#7f8eaf;font-size:10px;margin:22px 0 8px}
+.leaflet-container{background:#111a30}
+</style></head>
+<body>
+<header><div><div class="brand">ROADGUARD <span>BD</span></div><div class="sub">YOUR SMART RIDING COMPANION</div></div><div class="pill">বাংলাদেশ · ৬৪ জেলা</div></header>
+<div class="grid">
+ <div class="card speed"><div class="small">LIVE SPEED</div><div class="speednum" id="speed">--</div><div class="unit">km/h · GPS চালু করলে দেখা যাবে</div><button class="btn" id="gpsBtn">GPS চালু করুন</button><div class="small" id="gpsStatus" style="margin-top:8px">অবস্থান এখনো পাওয়া যায়নি</div></div>
+ <div class="card"><div class="small">LATITUDE</div><div class="metric" id="lat">--</div></div>
+ <div class="card"><div class="small">LONGITUDE</div><div class="metric" id="lon">--</div></div>
+</div>
+<h2>লাইভ ম্যাপ</h2><div id="map"></div>
+<h2>রাস্তার রিপোর্ট জমা দিন</h2>
+<div class="card">
+ <div class="small">রিপোর্টের ধরন</div>
+ <select class="field" id="kind"><option>দুর্ঘটনা</option><option>রাস্তা বন্ধ / বাধা</option><option>যানজট</option><option>প্রকাশ্য চেকপোস্ট / ট্রাফিক কার্যক্রম</option><option>রাস্তার বিপদ</option></select>
+ <input class="field" id="details" maxlength="180" placeholder="সংক্ষিপ্ত বিবরণ লিখুন (ঐচ্ছিক)">
+ <button class="btn" id="reportBtn">বর্তমান অবস্থানসহ রিপোর্ট সংরক্ষণ</button>
+ <div class="small" id="reportStatus" style="margin-top:8px">রিপোর্ট এই ডিভাইসে স্থানীয়ভাবে সংরক্ষিত হবে।</div>
+</div>
+<h2>সাম্প্রতিক রিপোর্ট</h2><div class="card" id="reports"><div class="small">এখনো কোনো রিপোর্ট নেই।</div></div>
+<div class="notice"><b>নিরাপত্তা ও তথ্যের সতর্কতা</b><br>রিপোর্ট ব্যবহারকারীর দেওয়া তথ্য; সবসময় সঠিক বা হালনাগাদ নাও হতে পারে। ট্রাফিক/পুলিশ কার্যক্রমের রিপোর্টকে আইন মেনে চলার সাধারণ সতর্কতা হিসেবে দেখুন—চেকপোস্ট এড়ানো বা আইন প্রয়োগ এড়ানোর নির্দেশনা নয়। গাড়ি চালানোর সময় ফোন ব্যবহার করবেন না।<br><br><b>প্রোটোটাইপ সীমাবদ্ধতা:</b> এই সংস্করণে রিপোর্ট শুধু এই ফোনে থাকে; অন্য ব্যবহারকারীর সঙ্গে শেয়ার হয় না। দেশজুড়ে লাইভ রিপোর্টের জন্য পরবর্তী ধাপে নিরাপদ shared database যুক্ত করতে হবে।</div>
+<div class="footer">ROADGUARD BD · Free PWA prototype</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let current=null,watch=null,marker=null;
+const map=L.map('map').setView([23.685,90.3563],7);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+function updatePos(p){
+ current={lat:p.coords.latitude,lon:p.coords.longitude,speed:p.coords.speed};
+ $('lat').textContent=current.lat.toFixed(5);$('lon').textContent=current.lon.toFixed(5);
+ const kmh=(p.coords.speed==null?null:p.coords.speed*3.6);
+ $('speed').textContent=kmh==null?'--':Math.max(0,Math.round(kmh));
+ $('gpsStatus').textContent='GPS সংযুক্ত · নির্ভুলতা প্রায় '+Math.round(p.coords.accuracy)+' মিটার';
+ if(marker) marker.setLatLng([current.lat,current.lon]); else marker=L.marker([current.lat,current.lon]).addTo(map).bindPopup('আপনার বর্তমান অবস্থান');
+ map.setView([current.lat,current.lon],15);
+}
+$('gpsBtn').onclick=()=>{
+ if(!('geolocation' in navigator)){ $('gpsStatus').textContent='এই ব্রাউজারে GPS পাওয়া যাচ্ছে না';return;}
+ $('gpsStatus').textContent='GPS অনুমতি অপেক্ষা করছে…';
+ watch=navigator.geolocation.watchPosition(updatePos,e=>{$('gpsStatus').textContent='GPS error: '+e.message},{enableHighAccuracy:true,maximumAge:3000,timeout:15000});
+ $('gpsBtn').textContent='GPS চালু আছে';
+};
+function loadReports(){let a=JSON.parse(localStorage.getItem('rgbd_reports')||'[]');$('reports').innerHTML=a.length?a.slice().reverse().map(r=>`<div class="report"><span class="tag">${r.kind}</span><div style="margin-top:7px">${r.details||'কোনো অতিরিক্ত বিবরণ নেই'}</div><div class="small" style="margin-top:5px">${new Date(r.time).toLocaleString('bn-BD')} · ${r.lat.toFixed(4)}, ${r.lon.toFixed(4)}</div></div>`).join(''):'<div class="small">এখনো কোনো রিপোর্ট নেই।</div>';}
+$('reportBtn').onclick=()=>{
+ if(!current){$('reportStatus').textContent='প্রথমে GPS চালু করুন।';return;}
+ let a=JSON.parse(localStorage.getItem('rgbd_reports')||'[]');
+ a.push({kind:$('kind').value,details:$('details').value.trim(),lat:current.lat,lon:current.lon,time:Date.now()});
+ localStorage.setItem('rgbd_reports',JSON.stringify(a.slice(-100)));$('details').value='';$('reportStatus').textContent='এই ডিভাইসে রিপোর্ট সংরক্ষিত হয়েছে।';loadReports();
+};
+loadReports();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
